@@ -1,15 +1,15 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Package, Home, ListChecks, History, LogOut } from 'lucide-react';
+import { History, Home, ListChecks, LogOut, Package } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
-const Navbar: React.FC = () => {
+const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { logout } = useAuth();
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/login');
   };
 
@@ -27,13 +27,14 @@ const Navbar: React.FC = () => {
             <div className="bg-blue-600 p-2 rounded-lg">
               <Package className="w-6 h-6 text-white" />
             </div>
-            <span className="text-2xl font-bold text-gray-900">Rentify 🛠</span>
+            <span className="text-2xl font-bold text-gray-900">Rentify</span>
           </Link>
 
           <div className="hidden md:flex items-center space-x-1">
             {navLinks.map((link) => {
               const Icon = link.icon;
               const isActive = location.pathname === link.path;
+
               return (
                 <Link
                   key={link.path}
@@ -58,25 +59,6 @@ const Navbar: React.FC = () => {
             <LogOut className="w-5 h-5" />
             <span className="hidden md:inline">Logout</span>
           </button>
-        </div>
-
-        <div className="md:hidden flex justify-around pb-3">
-          {navLinks.map((link) => {
-            const Icon = link.icon;
-            const isActive = location.pathname === link.path;
-            return (
-              <Link
-                key={link.path}
-                to={link.path}
-                className={`flex flex-col items-center space-y-1 px-3 py-1 rounded-lg transition ${
-                  isActive ? 'text-blue-600' : 'text-gray-600'
-                }`}
-              >
-                <Icon className="w-5 h-5" />
-                <span className="text-xs">{link.label}</span>
-              </Link>
-            );
-          })}
         </div>
       </div>
     </nav>

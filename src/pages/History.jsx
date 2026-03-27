@@ -1,35 +1,49 @@
+import React, { useEffect, useState } from 'react';
 import { Calendar, IndianRupee, Star } from 'lucide-react';
-import { useEffect, useState } from "react";
-import { getRentals } from "../db";
+import { api } from '../lib/api';
+import { useAuth } from '../context/AuthContext';
 
-const History: React.FC = () => {
-  const [transactions, setTransactions] = useState<any[]>([]);
-  useEffect(() => {
-  getRentals().then(setTransactions);
-}, []);
-
+const History = () => {
+  const { user } = useAuth();
+  const [transactions, setTransactions] = useState([]);
   const [showRatingModal, setShowRatingModal] = useState(false);
-  const [selectedTransaction, setSelectedTransaction] = useState<string | null>(null);
+  const [selectedTransaction, setSelectedTransaction] = useState(null);
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
 
-  const handleRate = (transactionId: string) => {
+  useEffect(() => {
+    api
+      .getRentals()
+      .then((data) => {
+        setTransactions(
+          data.filter((transaction) => transaction.renterId === user?.id)
+        );
+      })
+      .catch(console.error);
+  }, [user]);
+
+  const handleRate = (transactionId) => {
     setSelectedTransaction(transactionId);
     setShowRatingModal(true);
   };
 
   const handleSubmitRating = () => {
-    if (selectedTransaction && rating > 0) {
-      setTransactions(transactions.map((t) =>
-        t.id === selectedTransaction
-          ? { ...t, rated: true, rating }
-          : t
-      ));
-      setShowRatingModal(false);
-      setRating(0);
-      setSelectedTransaction(null);
-      alert('Rating submitted successfully!');
+    if (!selectedTransaction || rating <= 0) {
+      return;
     }
+
+    setTransactions((currentTransactions) =>
+      currentTransactions.map((transaction) =>
+        transaction.id === selectedTransaction
+          ? { ...transaction, rated: true, rating }
+          : transaction
+      )
+    );
+
+    setShowRatingModal(false);
+    setRating(0);
+    setSelectedTransaction(null);
+    alert('Rating saved locally');
   };
 
   return (
@@ -65,8 +79,10 @@ const History: React.FC = () => {
                     </div>
 
                     <div className="text-right">
-                      <p className="text-2xl font-bold text-blue-600">₹{transaction.totalPrice}</p>
-                      <p className="text-sm text-gray-500">{transaction.duration} day{transaction.duration > 1 ? 's' : ''}</p>
+                      <p className="text-2xl font-bold text-blue-600">Rs.{transaction.totalPrice}</p>
+                      <p className="text-sm text-gray-500">
+                        {transaction.duration} day{transaction.duration > 1 ? 's' : ''}
+                      </p>
                     </div>
                   </div>
 
@@ -85,7 +101,7 @@ const History: React.FC = () => {
                       <IndianRupee className="w-5 h-5" />
                       <div>
                         <p className="text-xs text-gray-500">Total Paid</p>
-                        <p className="font-semibold text-gray-900">₹{transaction.totalPrice}</p>
+                        <p className="font-semibold text-gray-900">Rs.{transaction.totalPrice}</p>
                       </div>
                     </div>
                   </div>
@@ -125,7 +141,6 @@ const History: React.FC = () => {
           {transactions.length === 0 && (
             <div className="bg-white rounded-xl shadow-md p-12 text-center">
               <p className="text-gray-500 text-lg">No transaction history yet</p>
-              <p className="text-gray-400 mt-2">Start renting items to see your history here</p>
             </div>
           )}
         </div>
@@ -157,16 +172,6 @@ const History: React.FC = () => {
               ))}
             </div>
 
-            {rating > 0 && (
-              <p className="text-center text-gray-600 mb-6">
-                {rating === 1 && 'Poor'}
-                {rating === 2 && 'Fair'}
-                {rating === 3 && 'Good'}
-                {rating === 4 && 'Very Good'}
-                {rating === 5 && 'Excellent'}
-              </p>
-            )}
-
             <div className="flex space-x-3">
               <button
                 onClick={() => {
@@ -181,7 +186,7 @@ const History: React.FC = () => {
               <button
                 onClick={handleSubmitRating}
                 disabled={rating === 0}
-                className="flex-1 px-4 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition disabled:bg-gray-300 disabled:cursor-not-allowed"
+                className="flex-1 px-4 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition disabled:bg-gray-300"
               >
                 Submit Rating
               </button>

@@ -1,16 +1,16 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar';
-import Login from './pages/Login';
-import SignUp from "./pages/SignUp";
+import { AuthProvider, useAuth } from './context/AuthContext';
+import History from './pages/History';
 import Home from './pages/Home';
 import ItemDetails from './pages/ItemDetails';
+import Login from './pages/Login';
 import MyListings from './pages/MyListings';
-import History from './pages/History';
+import SignUp from './pages/SignUp';
 
-const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
+const ProtectedRoute = ({ children }) => {
   const { isAuthenticated } = useAuth();
-  return isAuthenticated ? <>{children}</> : <Navigate to="/login" />;
+  return isAuthenticated ? children : <Navigate to="/login" />;
 };
 
 function App() {
@@ -18,11 +18,9 @@ function App() {
     <AuthProvider>
       <Router>
         <Routes>
-          {/* Public routes */}
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<SignUp />} />
 
-          {/* Protected routes */}
           <Route
             path="/"
             element={

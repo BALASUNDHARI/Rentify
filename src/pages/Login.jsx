@@ -1,22 +1,23 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
 import { Package } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
-const Login: React.FC = () => {
+const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
   const { login } = useAuth();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  try {
-    await login(email, password);
-    navigate('/');
-  } catch (err: any) {
-    alert(err.message);
-};
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    try {
+      await login(email, password);
+      navigate('/');
+    } catch (error) {
+      alert(error.message);
+    }
   };
 
   return (
@@ -39,7 +40,7 @@ const Login: React.FC = () => {
               id="email"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(event) => setEmail(event.target.value)}
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
               placeholder="you@example.com"
               required
@@ -54,7 +55,7 @@ const Login: React.FC = () => {
               id="password"
               type="password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(event) => setPassword(event.target.value)}
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
               placeholder="Enter your password"
               required
@@ -73,8 +74,9 @@ const Login: React.FC = () => {
           <p className="text-sm text-gray-600">
             Don't have an account?{' '}
             <span
-            onClick={() => navigate('/signup')}
-            className="text-blue-600 font-medium cursor-pointer hover:underline">
+              onClick={() => navigate('/signup')}
+              className="text-blue-600 font-medium cursor-pointer hover:underline"
+            >
               Sign up
             </span>
           </p>
